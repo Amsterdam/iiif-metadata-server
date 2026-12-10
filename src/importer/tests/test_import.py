@@ -83,6 +83,27 @@ class APITest(TestCase):
         # 0363200000470955 Feike de Boerlaan 290 nummeraanduiding
         self.assertFalse("0363200000470955" in fdb.nummeraanduidingen)
 
+    def test_prewabo_nummeraanduidingen_match_labels(self):
+        batch.import_pre_wabo_dossiers(DATA_DIR)
+        batch.add_bag_ids_to_pre_wabo()
+
+        adres = models.Adres.objects.get(
+            bouwdossier__dossiernr="00003",
+            straat="Hoogte Kadijk",
+        )
+        # The ID for 40-H sorts before 40-1, sorted arrays do not preserve the ID-label mapping
+        expected_pairs = [
+            ("0363200000134811", "Hoogte Kadijk 40-H"),
+            ("0363200000134812", "Hoogte Kadijk 40-1"),
+            ("0363200000134813", "Hoogte Kadijk 40-2"),
+            ("0363200000134814", "Hoogte Kadijk 40-3"),
+        ]
+        self.assertEqual(len(adres.nummeraanduidingen), len(adres.nummeraanduidingen_label))
+        self.assertCountEqual(
+            list(zip(adres.nummeraanduidingen, adres.nummeraanduidingen_label)),
+            expected_pairs,
+        )
+
     def test_wabo_import(self):
         with self.assertNoLogs(logger, level="ERROR"):
             batch.import_wabo_dossiers(DATA_DIR)
