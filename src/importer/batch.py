@@ -703,22 +703,18 @@ WITH adres_start_end_bouwblok AS (
 		where ibouw.source = 'EDEPOT'
 		group by iadre.id
 ),
-adres_pand AS (
+adres_matches AS (
     SELECT
 	    iadre.id,
 	    -- Then we  select all verblijfsobjecten and nummeraanduidingen in the range
         -- that also are in the same bouwblok as the start or end
-        ARRAY_AGG(DISTINCT bpand.identificatie) AS panden,
-        ARRAY_AGG(DISTINCT bverb.identificatie) AS verblijfsobjecten,
-        ARRAY_AGG(DISTINCT bopen.naam || ' ' || bnumm.huisnummer || 
+        bpand.identificatie AS pand_id,
+        bverb.identificatie AS verblijfsobject_id,
+        bnumm.identificatie AS nummeraanduiding_id,
+        bopen.naam || ' ' || bnumm.huisnummer ||
             CASE WHEN (bnumm.huisletter = '') IS NOT FALSE THEN '' ELSE bnumm.huisletter END ||
             CASE WHEN (bnumm.huisnummertoevoeging = '') IS NOT FALSE THEN '' ELSE '-' || bnumm.huisnummertoevoeging
-            END) AS verblijfsobjecten_label,
-        ARRAY_AGG(DISTINCT bnumm.identificatie) AS nummeraanduidingen,
-        ARRAY_AGG(DISTINCT bopen.naam || ' ' || bnumm.huisnummer || 
-            CASE WHEN (bnumm.huisletter = '') IS NOT FALSE THEN '' ELSE bnumm.huisletter END ||
-            CASE WHEN (bnumm.huisnummertoevoeging = '') IS NOT FALSE THEN '' ELSE '-' || bnumm.huisnummertoevoeging
-            END) AS nummeraanduidingen_label
+            END AS label
 	FROM importer_adres iadre
 	JOIN bag_openbareruimte bopen ON bopen.naam = iadre.straat
 	join bag_nummeraanduiding bnumm
@@ -733,15 +729,38 @@ adres_pand AS (
 	JOIN adres_start_end_bouwblok aseb ON aseb.id = iadre.id
     WHERE ibouw.source = 'EDEPOT'
     	AND bpand.ligtinbouwblokid=ANY(aseb.bouwblokken)
-    GROUP BY iadre.id
+),
+adres_pand AS (
+    SELECT
+        id,
+        ARRAY_AGG(DISTINCT pand_id) AS panden,
+        ARRAY_AGG(DISTINCT verblijfsobject_id) AS verblijfsobjecten,
+        ARRAY_AGG(DISTINCT label) AS verblijfsobjecten_label
+    FROM adres_matches
+    GROUP BY id
+),
+-- Independent ARRAY_AGG(DISTINCT ...) sorted IDs and labels differently, making address point to the wrong address.
+-- Distinct IDs with the same label must retain a label each to stay aligned.
+adres_nummeraanduiding_pairs AS (
+    SELECT DISTINCT id, nummeraanduiding_id, label
+    FROM adres_matches
+),
+adres_nummeraanduiding AS (
+    SELECT
+        id,
+        ARRAY_AGG(nummeraanduiding_id ORDER BY label, nummeraanduiding_id) AS nummeraanduidingen,
+        ARRAY_AGG(label ORDER BY label, nummeraanduiding_id) AS nummeraanduidingen_label
+    FROM adres_nummeraanduiding_pairs
+    GROUP BY id
 )
 UPDATE importer_adres
 SET panden = adres_pand.panden,
     verblijfsobjecten = adres_pand.verblijfsobjecten,
     verblijfsobjecten_label = adres_pand.verblijfsobjecten_label,
-    nummeraanduidingen = adres_pand.nummeraanduidingen,
-    nummeraanduidingen_label = adres_pand.nummeraanduidingen_label
+    nummeraanduidingen = adres_nummeraanduiding.nummeraanduidingen,
+    nummeraanduidingen_label = adres_nummeraanduiding.nummeraanduidingen_label
 FROM adres_pand
+JOIN adres_nummeraanduiding ON adres_nummeraanduiding.id = adres_pand.id
 WHERE importer_adres.id = adres_pand.id
         """
         )
