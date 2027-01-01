@@ -4,7 +4,7 @@
 #
 #    pip-compile --allow-unsafe --no-index --output-file=requirements.txt requirements.in
 #
-asgiref==3.13.0
+asgiref==3.14.0
     # via
     #   django
     #   django-cors-headers
@@ -20,7 +20,7 @@ azure-core==1.41.0
     #   azure-keyvault-keys
     #   azure-keyvault-secrets
     #   azure-storage-blob
-azure-identity==1.27.0
+azure-identity==1.27.1
     # via -r requirements.in
 azure-keyvault==4.2.0
     # via -r requirements.in
@@ -82,13 +82,13 @@ drf-yasg==1.21.18
     # via -r requirements.in
 googleapis-common-protos==1.76.0
     # via opentelemetry-exporter-otlp-proto-grpc
-grpcio==1.85.4
+grpcio==1.86.1
     # via opentelemetry-exporter-otlp-proto-grpc
-idna==3.20
+idna==3.22
     # via requests
 importlib-resources==7.1.0
     # via swagger-spec-validator
-inflection==0.5.1
+inflection==0.6.1
     # via drf-yasg
 isodate==0.7.2
     # via
@@ -100,11 +100,11 @@ jsonschema==4.26.0
     # via swagger-spec-validator
 jsonschema-specifications==2025.9.1
     # via jsonschema
-jwcrypto==1.6.2
+jwcrypto==1.6.4
     # via
     #   -r requirements.in
     #   datapunt-authorization-django
-msal==1.39.0
+msal==1.40.0
     # via
     #   azure-identity
     #   msal-extensions
@@ -192,7 +192,7 @@ packaging==26.4
     #   django-csp
     #   drf-yasg
     #   opentelemetry-instrumentation
-protobuf==7.36.2
+protobuf==7.37.1
     # via
     #   googleapis-common-protos
     #   opentelemetry-proto
@@ -206,7 +206,7 @@ pyjwt[crypto]==2.15.1
     #   pyjwt
 pytz==2026.6
     # via drf-yasg
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   drf-yasg
     #   swagger-spec-validator
@@ -219,7 +219,7 @@ requests==2.34.2
     #   azure-core
     #   datapunt-authorization-django
     #   msal
-rpds-py==2026.9.1
+rpds-py==2026.12.2
     # via
     #   jsonschema
     #   referencing
@@ -246,7 +246,7 @@ typing-extensions==4.16.0
     #   swagger-spec-validator
 uritemplate==4.2.0
     # via drf-yasg
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests
 uwsgi==2.0.31
     # via -r requirements.in
@@ -255,5 +255,5 @@ wrapt==2.5.2
     #   opentelemetry-instrumentation
     #   opentelemetry-instrumentation-dbapi
     #   opentelemetry-instrumentation-urllib3
-xmltodict==1.0.4
+xmltodict==1.1.1
     # via -r requirements.in
